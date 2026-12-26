@@ -161,7 +161,8 @@ def test_the_sandbox_holds() -> None:
         "use the internet": "__import__('socket').create_connection(('127.0.0.1', 8000), 2)",
         "start a program": "__import__('subprocess').run(['/bin/ls'], check=True)",
         "fork": "__import__('os').fork()",
-        "read keys": f"open({str(Path('.env').resolve())!r}).read()",
+        # This file is always there, right beside the .env that holds the keys
+        "read the keys' folder": f"open({str(Path(sandbox.__file__).resolve().parents[2] / 'requirements.txt')!r}).read()",
     }
     job = pipeline._source_job(ws.load().columns)
     for what, code in attempts.items():
