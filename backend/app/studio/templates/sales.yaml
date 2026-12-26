@@ -1,0 +1,52 @@
+# Edit freely: names and aliases steer column matching, instructions go to the AI, reports are suggested first.
+order: 0
+label: Sales
+description: Orders, revenue and products
+instructions: 'Revenue is money earned after discounts. Negative revenue usually means a refund or credit note:
+  keep it and never treat it as an error. The same order can cover several rows, so count orders with count_distinct
+  on the order ID, not by counting rows. Percentages such as discount and margin must be averaged, never added up.'
+fields:
+- name: Order ID
+  kind: text
+  aliases: [order number, order no, order ref, sales order]
+- name: Order date
+  kind: date
+  aliases: [date, sale date, purchase date]
+- name: Product
+  kind: category
+  aliases: [product line, product name, item, sku name, product category]
+- name: Region
+  kind: category
+  aliases: [state, territory, location, area, sales region]
+- name: Customer segment
+  kind: category
+  aliases: [segment, customer type, customer tier]
+- name: Sales rep
+  kind: text
+  aliases: [rep, salesperson, account manager]
+- name: Units
+  kind: number
+  aliases: [quantity, qty, units sold]
+  total: sum
+- name: Revenue
+  kind: number
+  aliases: [sales, amount, total, net sales, sales amount, order value]
+  total: sum
+- name: Discount %
+  kind: number
+  aliases: [discount pct, discount percent, discount]
+  total: average
+  low: 0
+  high: 100
+- name: Margin %
+  kind: number
+  aliases: [margin pct, margin, gross margin]
+  total: average
+  low: -100
+  high: 100
+reports:
+- {op: sum, column: Revenue, by: Order date, bucket: month}
+- {op: sum, column: Revenue, by: Region}
+- {op: sum, column: Revenue, by: Product}
+- {op: average, column: Discount %, by: Product}
+- {op: count_distinct, column: Order ID, by: Customer segment}

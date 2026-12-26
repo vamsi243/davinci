@@ -1,0 +1,35 @@
+# Edit freely: names and aliases steer column matching, instructions go to the AI, reports are suggested first.
+order: 9
+label: Surveys
+description: Answers, ratings and comments
+instructions: '"None", "NA" and "Not applicable" can be real answers in a survey: don''t blank them in text columns.
+  Never fill a missing answer. Ratings should be averaged or counted by value, never added up. Say how many people
+  answered, because small groups swing a lot.'
+fields:
+- name: Response ID
+  kind: text
+  aliases: [respondent id, respondent, id]
+- name: Submitted
+  kind: date
+  aliases: [timestamp, date, submitted at, completed at]
+- name: Rating
+  kind: number
+  aliases: [score, satisfaction, overall rating, nps]
+  total: average
+- name: Age group
+  kind: category
+  aliases: [age range, age bracket]
+- name: Gender
+  kind: category
+  aliases: [sex]
+- name: Location
+  kind: category
+  aliases: [country, state, region, city]
+- name: Comment
+  kind: text
+  aliases: [comments, feedback, other]
+reports:
+- {op: count, by: Rating}
+- {op: average, column: Rating, by: Location}
+- {op: average, column: Rating, by: Age group}
+- {op: count, by: Submitted, bucket: month}

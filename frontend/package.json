@@ -1,0 +1,32 @@
+{
+  "name": "da-vinci-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5173",
+    "build": "tsc && vite build",
+    "build:light": "tsc && vite build --mode light",
+    "preview": "vite preview --port 4173"
+  },
+  "dependencies": {
+    "@copilotkit/react-core": "1.93.1",
+    "echarts": "^5.5.1",
+    "lucide-react": "^0.460.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@ag-ui/client": "1.0.5",
+    "@copilotkit/runtime": "1.93.1",
+    "@types/node": "22.20.8",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.3",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.15",
+    "typescript": "^5.6.3",
+    "vite": "^6.0.1"
+  }
+}

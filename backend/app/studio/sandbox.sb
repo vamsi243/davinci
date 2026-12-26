@@ -1,0 +1,13 @@
+(version 1)
+; Block everything, then allow only what Python needs to run. No internet, no other programs.
+(deny default)
+(allow process-exec (literal (param "PYTHON")) (literal (param "BASE_PYTHON")) (literal (param "APP_PYTHON")))
+(allow sysctl-read)
+(allow file-read-metadata)
+(allow file-read*
+  (literal "/") (literal "/dev/null") (literal "/dev/urandom") (literal "/dev/random")
+  (subpath "/usr/lib") (subpath "/usr/share") (subpath "/System/Library") (subpath "/System/Volumes/Preboot/Cryptexes")
+  (subpath "/private/var/db/dyld") (subpath "/private/var/db/timezone")
+  (subpath (param "BASE")) (subpath (param "VENV"))
+  (literal (param "RUNNER")) (literal (param "DATA")) (subpath (param "OUT")))
+(allow file-write* (subpath (param "OUT")) (literal "/dev/null"))

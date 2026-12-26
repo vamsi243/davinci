@@ -1,0 +1,51 @@
+# Edit freely: names and aliases steer column matching, instructions go to the AI, reports are suggested first.
+order: 7
+label: Online orders
+description: Shop exports, baskets and returns
+instructions: Shop exports often repeat the order total on every line of the same order, which counts it several
+  times. Mention this if one order ID covers several rows with the same total. Count orders with count_distinct.
+  Negative quantities are returns and must stay.
+fields:
+- name: Order ID
+  kind: text
+  aliases: [order number, name, order]
+- name: Order date
+  kind: date
+  aliases: [created at, purchase date, date]
+- name: Product
+  kind: category
+  aliases: [lineitem name, product name, item, product title]
+- name: Category
+  kind: category
+  aliases: [product type, product category, department]
+- name: Country
+  kind: category
+  aliases: [shipping country, billing country, ship country]
+- name: Quantity
+  kind: number
+  aliases: [lineitem quantity, qty, units]
+  total: sum
+- name: Unit price
+  kind: number
+  aliases: [price, lineitem price, unit cost]
+  total: average
+- name: Order total
+  kind: number
+  aliases: [total, sales, amount, revenue, subtotal]
+  total: sum
+- name: Discount
+  kind: number
+  aliases: [discount amount]
+  total: sum
+- name: Payment method
+  kind: category
+  aliases: [payment type, gateway]
+- name: Returned
+  kind: yes_no
+  aliases: [is returned, refunded, return]
+reports:
+- {op: sum, column: Order total, by: Order date, bucket: month}
+- {op: sum, column: Order total, by: Category}
+- {op: sum, column: Quantity, by: Product}
+- {op: count_distinct, column: Order ID, by: Country}
+- {op: percent_yes, column: Returned, by: Category}

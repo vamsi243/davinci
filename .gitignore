@@ -1,0 +1,19 @@
+# Keys and data stay on your computer
+.env
+.env.*
+!.env.example
+data/
+
+# Installed or built
+.venv/
+venv/
+node_modules/
+dist/
+dist-light/
+__pycache__/
+*.pyc
+*.tsbuildinfo
+*.zip
+*.log
+
+.DS_Store

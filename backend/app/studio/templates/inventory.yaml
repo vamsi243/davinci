@@ -1,0 +1,50 @@
+# Edit freely: names and aliases steer column matching, instructions go to the AI, reports are suggested first.
+order: 8
+label: Inventory
+description: Stock levels, reorders and suppliers
+instructions: 'Stock is a snapshot. If the file holds several dates, adding stock across dates is wrong: filter
+  to one date first. Negative stock is a real record of a counting problem: keep it and point it out. Keep SKUs
+  as text, including zeros at the start.'
+fields:
+- name: SKU
+  kind: text
+  aliases: [item code, product code, part number, item no]
+- name: Product
+  kind: text
+  aliases: [item, product name, description, item name]
+- name: Category
+  kind: category
+  aliases: [product category, type]
+- name: Warehouse
+  kind: category
+  aliases: [location, store, site]
+- name: Stock on hand
+  kind: number
+  aliases: [quantity, qty, stock, on hand, in stock, quantity on hand]
+  total: sum
+- name: Reorder level
+  kind: number
+  aliases: [reorder point, min stock, minimum]
+  total: average
+  low: 0
+- name: Unit cost
+  kind: number
+  aliases: [cost, cost price]
+  total: average
+  low: 0
+- name: Stock value
+  kind: number
+  aliases: [value, inventory value, total value]
+  total: sum
+- name: Supplier
+  kind: category
+  aliases: [vendor]
+- name: Last counted
+  kind: date
+  aliases: [stock date, count date, last updated, date]
+reports:
+- {op: sum, column: Stock on hand, by: Warehouse}
+- {op: sum, column: Stock value, by: Category}
+- {op: count_distinct, column: SKU, by: Supplier}
+- {op: sum, column: Stock on hand, by: Category}
+- {op: average, column: Unit cost, by: Category}

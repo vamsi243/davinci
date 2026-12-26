@@ -1,0 +1,51 @@
+# Edit freely: names and aliases steer column matching, instructions go to the AI, reports are suggested first.
+order: 3
+label: Financial transactions
+description: Bank, card and ledger entries
+instructions: 'Money in and money out may be signs on one amount column or two separate columns. Never flip a sign.
+  A balance is a snapshot: never add balances up. Two identical payments on one day can both be real, so never remove
+  duplicates without a transaction ID. Never add up amounts in different currencies: filter or group by currency.'
+fields:
+- name: Transaction ID
+  kind: text
+  aliases: [txn id, reference, transaction ref]
+- name: Transaction date
+  kind: date
+  aliases: [date, posting date, posted, value date, booking date]
+- name: Account
+  kind: text
+  aliases: [account number, account no, account name]
+- name: Description
+  kind: text
+  aliases: [details, narrative, memo, particulars]
+- name: Category
+  kind: category
+  aliases: [account type, type, transaction type, expense category]
+- name: Merchant
+  kind: category
+  aliases: [payee, counterparty]
+- name: Debit
+  kind: number
+  aliases: [money out, withdrawal, debits]
+  total: sum
+- name: Credit
+  kind: number
+  aliases: [money in, deposit, credits]
+  total: sum
+- name: Amount
+  kind: number
+  aliases: [value, transaction amount]
+  total: sum
+- name: Balance
+  kind: number
+  aliases: [running balance, closing balance]
+  total: average
+- name: Currency
+  kind: category
+  aliases: [ccy]
+reports:
+- {op: sum, column: Amount, by: Transaction date, bucket: month}
+- {op: sum, column: Amount, by: Category}
+- {op: sum, column: Debit, by: Category}
+- {op: count, by: Merchant}
+- {op: sum, column: Credit, by: Transaction date, bucket: month}

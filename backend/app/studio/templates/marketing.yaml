@@ -1,0 +1,52 @@
+# Edit freely: names and aliases steer column matching, instructions go to the AI, reports are suggested first.
+order: 1
+label: Marketing
+description: Campaigns, spend and conversions
+instructions: 'Click rate is clicks divided by impressions, cost per click is spend divided by clicks, and return
+  on spend is revenue divided by spend. Always work these out with the ratio measure, from the totals. Never average
+  rates that are already in the file: small campaigns would count as much as big ones. The same campaign is often
+  spelled several ways.'
+fields:
+- name: Date
+  kind: date
+  aliases: [day, week, report date, start date]
+- name: Campaign
+  kind: category
+  aliases: [campaign name, ad campaign]
+- name: Channel
+  kind: category
+  aliases: [source, medium, platform, network]
+- name: Impressions
+  kind: number
+  aliases: [impr, views, reach]
+  total: sum
+  low: 0
+- name: Clicks
+  kind: number
+  aliases: [link clicks, sessions, visits]
+  total: sum
+  low: 0
+- name: Spend
+  kind: number
+  aliases: [cost, amount spent, ad spend, budget]
+  total: sum
+- name: Leads
+  kind: number
+  aliases: [signups, sign ups]
+  total: sum
+  low: 0
+- name: Conversions
+  kind: number
+  aliases: [purchases, orders, conv]
+  total: sum
+  low: 0
+- name: Revenue
+  kind: number
+  aliases: [conversion value, sales value, value]
+  total: sum
+reports:
+- {op: sum, column: Spend, by: Channel}
+- {op: ratio, column: Revenue, by: Channel, per: Spend}
+- {op: ratio, column: Spend, by: Campaign, per: Conversions}
+- {op: ratio, column: Clicks, by: Date, bucket: month, per: Impressions}
+- {op: sum, column: Conversions, by: Date, bucket: month}

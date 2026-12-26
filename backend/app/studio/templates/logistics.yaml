@@ -1,0 +1,53 @@
+# Edit freely: names and aliases steer column matching, instructions go to the AI, reports are suggested first.
+order: 4
+label: Logistics
+description: Shipments, carriers and delivery times
+instructions: 'A blank delivery date usually means the parcel is still on its way: keep it blank. Delivery time
+  is delivery date minus ship date. A delivery before its ship date is an error worth pointing out. Compare carriers
+  on averages and shares, not just totals, because they carry different volumes. Weights may mix units: say so instead
+  of converting silently.'
+fields:
+- name: Shipment ID
+  kind: text
+  aliases: [tracking number, tracking no, consignment, consignment no, shipment no, awb]
+- name: Ship date
+  kind: date
+  aliases: [dispatch date, shipped, dispatched, pickup date]
+- name: Delivery date
+  kind: date
+  aliases: [delivered, delivered date, actual delivery]
+- name: Promised date
+  kind: date
+  aliases: [eta, expected delivery, due date, estimated delivery]
+- name: Carrier
+  kind: category
+  aliases: [courier, transporter, freight company]
+- name: Origin
+  kind: category
+  aliases: [from, warehouse, origin city, sender city]
+- name: Destination
+  kind: category
+  aliases: [to, destination city, delivery city]
+- name: Status
+  kind: category
+  aliases: [shipment status, delivery status]
+- name: Weight
+  kind: number
+  aliases: [weight kg, kg, gross weight]
+  total: sum
+  low: 0
+- name: Freight cost
+  kind: number
+  aliases: [cost, shipping cost, freight, charge]
+  total: sum
+- name: Distance
+  kind: number
+  aliases: [distance km, km, miles]
+  total: average
+  low: 0
+reports:
+- {op: count, by: Carrier}
+- {op: count, by: Status}
+- {op: sum, column: Freight cost, by: Carrier}
+- {op: count, by: Ship date, bucket: month}
+- {op: ratio, column: Freight cost, by: Carrier, per: Weight}

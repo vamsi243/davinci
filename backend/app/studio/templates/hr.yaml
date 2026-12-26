@@ -1,0 +1,48 @@
+# Edit freely: names and aliases steer column matching, instructions go to the AI, reports are suggested first.
+order: 5
+label: People and HR
+description: Employees, pay and leave
+instructions: 'This is sensitive data about people. Never build a report that singles out one person, and prefer
+  groups of at least five. Average or median pay is more useful than total pay. A blank end date means the person
+  still works there: keep it blank.'
+fields:
+- name: Employee ID
+  kind: text
+  aliases: [staff id, emp id, employee number, payroll id]
+- name: Department
+  kind: category
+  aliases: [team, division, business unit]
+- name: Job title
+  kind: category
+  aliases: [role, position, title]
+- name: Location
+  kind: category
+  aliases: [office, site, city]
+- name: Start date
+  kind: date
+  aliases: [hire date, join date, date joined]
+- name: End date
+  kind: date
+  aliases: [termination date, leave date, exit date]
+- name: Employment type
+  kind: category
+  aliases: [contract type, status]
+- name: Salary
+  kind: number
+  aliases: [base salary, annual salary, pay]
+  total: average
+- name: Age
+  kind: number
+  aliases: []
+  total: average
+  low: 14
+  high: 100
+- name: Gender
+  kind: category
+  aliases: [sex]
+reports:
+- {op: count, by: Department}
+- {op: median, column: Salary, by: Department}
+- {op: count, by: Start date, bucket: year}
+- {op: count, by: Employment type}
+- {op: average, column: Age, by: Department}

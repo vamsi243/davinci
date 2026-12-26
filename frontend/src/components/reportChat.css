@@ -1,0 +1,15 @@
+/* The app's older Tailwind resets the shadows CopilotKit uses for its message box, so draw a border instead. */
+[aria-label='Report chat'] .copilotKitInput {
+  border: 1px solid #d9d6cd;
+  border-radius: 14px;
+}
+[aria-label='Report chat'] .copilotKitInput:focus-within {
+  border-color: #0f766e;
+}
+[aria-label='Report chat'] textarea {
+  font-size: 14px;
+}
+/* A menu for attachments and tools. This chat has neither. */
+[aria-label='Report chat'] [data-testid='copilot-add-menu-button'] {
+  display: none;
+}

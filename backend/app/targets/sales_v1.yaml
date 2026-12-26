@@ -1,0 +1,161 @@
+# Target dataset: what every uploaded sales file is mapped INTO.
+# Drafted from data/anz_enterprise_revenue_2026.csv.
+#
+# required     the file must have a column mapped to this field
+# on_missing   blank cell:  reject = bad-rows file | flag = keep row, report it | ask = ask the user
+# on_invalid   breaks type or min/max:  reject | flag
+# aliases      other header names, compared ignoring case, spaces and punctuation
+# never_match  header words that rule a column out, even if the name looks similar
+# aggregate    the only correct way to total this field in a report
+
+name: sales
+version: 1
+status: draft
+grain: One row per product line within an order
+primary_key: [order_id, line_number]   # duplicates are flagged for the user, never silently removed
+
+fields:
+  - name: order_id
+    label: Order ID
+    description: Reference for the order. Repeats when an order has several products.
+    type: string
+    required: true
+    on_missing: reject
+    aliases: [order number, order no, order ref, invoice number, invoice no, transaction id, sales order]
+    aggregate: count_distinct   # counting rows would overstate the number of orders
+
+  - name: line_number
+    label: Line number
+    description: Position of the product within the order (1, 2, 3...).
+    type: integer
+    required: false
+    if_unmapped: generate    # number the rows within each order_id, in file order
+    on_missing: flag
+    on_invalid: flag
+    min: 1
+    aliases: [line, line no, line item, line id, order line, item number, item no]
+
+  - name: order_date
+    label: Order date
+    description: Day the order was placed. Not the ship or payment date.
+    type: date
+    format: YYYY-MM-DD
+    required: true
+    on_missing: ask          # suggested answer: keep the row, leave it out of charts over time
+    on_invalid: reject
+    aliases: [date, sale date, purchase date, transaction date, invoice date, order dt]
+    never_match: [ship, shipped, delivery, due, payment, paid, birth, created, updated]
+
+  - name: region
+    label: Region
+    description: Sales region of the order.
+    type: category
+    required: false
+    on_missing: flag
+    aliases: [state, territory, location, area, sales region]
+    # Unlisted values are kept and flagged, so other countries still load.
+    known_values:
+      NSW: [New South Wales]
+      VIC: [Victoria]
+      QLD: [Queensland]
+      WA: [Western Australia]
+      SA: [South Australia]
+      NZ: [New Zealand]
+
+  - name: product_line
+    label: Product line
+    description: Product or product family sold. Values differ per company, so none are listed.
+    type: category
+    required: true
+    on_missing: flag
+    aliases: [product, product name, item, product category, product family, sku name]
+
+  - name: segment
+    label: Customer segment
+    description: Size or tier of the customer.
+    type: category
+    required: false
+    on_missing: flag
+    aliases: [customer segment, customer type, customer tier, account type, client type]
+    known_values:
+      Enterprise: [ENT, Large]
+      Mid-Market: [Mid Market, Midmarket, Medium]
+      SMB: [Small Business, Small, SME]
+
+  - name: revenue
+    label: Revenue
+    description: Value of this product line after discount. Not the unit price, and not the whole order's total.
+    type: decimal
+    unit: currency           # currency is not recorded in the sample, see open_questions
+    required: true
+    on_missing: reject
+    on_invalid: reject
+    warn_below: 0            # may be a refund, so keep and flag
+    aliases: [sales, sales amount, net sales, amount, total, line total, line amount, turnover]
+    never_match: [order total, order value, invoice total, grand total, unit price, price, cost, tax]   # totals repeat on every line, so summing double counts
+    aggregate: sum
+
+  - name: units
+    label: Units sold
+    description: Quantity of this product in the order.
+    type: integer
+    required: false
+    on_missing: flag
+    on_invalid: flag
+    warn_below: 1            # may be a return
+    aliases: [quantity, qty, units sold, volume]
+    never_match: [price, cost, measure]
+    aggregate: sum
+
+  - name: discount_pct
+    label: Discount %
+    description: Discount on the 0-100 scale. 12.5 means 12.5%, not 0.125.
+    type: decimal
+    unit: percent
+    required: false
+    min: 0
+    max: 100
+    on_missing: flag
+    on_invalid: flag
+    aliases: [discount, discount percent, discount rate, disc]
+    never_match: [amount, code, value]
+    aggregate: average
+
+  - name: margin_pct
+    label: Margin %
+    description: Profit margin on the 0-100 scale. Can be negative when sold at a loss.
+    type: decimal
+    unit: percent
+    required: false
+    max: 100
+    on_missing: flag
+    on_invalid: flag
+    aliases: [margin, gross margin, profit margin, gm]
+    never_match: [amount, value]
+    aggregate: weighted_average
+    weight_by: revenue
+
+# Checks across the whole column. These catch mistakes that look fine row by row.
+dataset_checks:
+  - id: percent_scale
+    fields: [discount_pct, margin_pct]
+    rule: If every value is between -1 and 1, the source is probably a fraction. Ask before multiplying by 100.
+  - id: ambiguous_dates
+    fields: [order_date]
+    rule: If no day is above 12, day/month order cannot be known (03/04/2026). Ask the user.
+  - id: repeated_order_total
+    fields: [order_id, revenue]
+    rule: Among orders with several rows, if revenue is identical on every row in at least 90% of them, it is probably the order total repeated. Ask the user before summing.
+  - id: identical_rows
+    rule: When line_number was generated, the key cannot reveal duplicates. Flag rows where every source column is identical.
+  - id: order_fields_agree
+    fields: [order_id, order_date, region, segment]
+    rule: Rows of one order should share the same date, region and segment. Flag orders that do not.
+  - id: row_count
+    rule: Rows in must equal rows loaded plus rows rejected.
+  - id: revenue_total
+    fields: [revenue]
+    rule: Source total must equal loaded total plus rejected total.
+
+open_questions:
+  - Which currency is revenue in? The sample mixes Australian regions and NZ with no currency column.

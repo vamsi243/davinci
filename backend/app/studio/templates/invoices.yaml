@@ -1,0 +1,47 @@
+# Edit freely: names and aliases steer column matching, instructions go to the AI, reports are suggested first.
+order: 2
+label: Invoices
+description: Billing, due dates and unpaid amounts
+instructions: 'A blank paid date normally means the invoice hasn''t been paid: keep it blank and never fill it.
+  Negative amounts are credit notes and must stay. The same invoice number on several rows can be invoice lines,
+  so only exact copies are duplicates. Unpaid and overdue are different: overdue means unpaid and past the due date.'
+fields:
+- name: Invoice number
+  kind: text
+  aliases: [invoice no, invoice id, inv no, invoice, bill number]
+- name: Customer
+  kind: text
+  aliases: [client, customer name, bill to, account name]
+- name: Supplier
+  kind: text
+  aliases: [vendor, vendor name, supplier name]
+- name: Invoice date
+  kind: date
+  aliases: [issue date, date issued, billed date, date]
+- name: Due date
+  kind: date
+  aliases: [payment due, due]
+- name: Paid date
+  kind: date
+  aliases: [payment date, date paid]
+- name: Status
+  kind: category
+  aliases: [payment status, invoice status]
+- name: Tax
+  kind: number
+  aliases: [gst, vat, tax amount]
+  total: sum
+- name: Amount
+  kind: number
+  aliases: [total, invoice total, amount due, total amount, net amount]
+  total: sum
+- name: Amount paid
+  kind: number
+  aliases: [paid, paid amount]
+  total: sum
+reports:
+- {op: sum, column: Amount, by: Status}
+- {op: sum, column: Amount, by: Invoice date, bucket: month}
+- {op: sum, column: Amount, by: Customer}
+- {op: count, by: Status}
+- {op: sum, column: Tax, by: Invoice date, bucket: quarter}

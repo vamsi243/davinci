@@ -1,0 +1,48 @@
+# Edit freely: names and aliases steer column matching, instructions go to the AI, reports are suggested first.
+order: 6
+label: Customer support
+description: Tickets, response times and satisfaction
+instructions: 'A blank resolved date means the ticket is still open: keep it blank. Response and resolution times
+  have a few very long cases, so the median describes a typical ticket better than the average. Satisfaction is
+  only given by some customers: never fill the blanks.'
+fields:
+- name: Ticket ID
+  kind: text
+  aliases: [case id, ticket number, case number, ticket]
+- name: Created
+  kind: date
+  aliases: [created at, opened, open date, date created]
+- name: Resolved
+  kind: date
+  aliases: [resolved at, closed at, closed, close date]
+- name: Status
+  kind: category
+  aliases: [ticket status]
+- name: Priority
+  kind: category
+  aliases: [severity, urgency]
+- name: Channel
+  kind: category
+  aliases: [source, contact channel]
+- name: Category
+  kind: category
+  aliases: [issue type, topic, type, reason]
+- name: Agent
+  kind: text
+  aliases: [assignee, assigned to, owner]
+- name: First response time
+  kind: number
+  aliases: [first response, response time, frt]
+  total: average
+  low: 0
+- name: Satisfaction
+  kind: number
+  aliases: [csat, rating, score]
+  total: average
+  low: 0
+reports:
+- {op: count, by: Created, bucket: month}
+- {op: count, by: Category}
+- {op: count, by: Priority}
+- {op: median, column: First response time, by: Channel}
+- {op: average, column: Satisfaction, by: Category}

@@ -1,0 +1,7 @@
+order: 99
+label: Other / any dataset
+description: Anything else. Everything is suggested from the data itself
+instructions: Nothing is known in advance about this data. Work only from the column names, their descriptions and
+  the sample. If a column's meaning isn't clear, say so instead of assuming.
+fields: []
+reports: []
